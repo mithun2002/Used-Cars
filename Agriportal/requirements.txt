@@ -1,0 +1,12 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-Mail
+Jinja2
+Werkzeug
+Flask-Bcrypt
+python-dotenv
+razorpay
+matplotlib # For analytics if needed, though Chart.js is client-side
+openpyxl # For Excel export
+reportlab # For PDF export

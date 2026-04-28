@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart - Agriportal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">My Cart</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('merchant.dashboard') }}">Continue Shopping</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('merchant.my_orders') }}">My Orders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav_link" href="{{ url_for('auth.logout') }}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="container mt-5">
+        <h2>Your Shopping Cart</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if cart_items %}
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>
+                                <form action="{{ url_for('merchant.update_cart', product_id=item.product.id) }}" method="POST" style="display:inline;">
+                                    <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock + item.quantity }}" class="form-control form-control-sm" style="width: 80px; display: inline-block;">
+                                    <button type="submit" class="btn btn-sm btn-info">Update</button>
+                                </form>
+                            </td>
+                            <td>₹{{ "%.2f"|format(item.product.price) }}</td>
+                            <td>₹{{ "%.2f"|format(item.product.price * item.quantity) }}</td>
+                            <td>
+                                <form action="{{ url_for('merchant.update_cart', product_id=item.product.id) }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="quantity" value="0">
+                                    <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3" class="text-end">Grand Total:</th>
+                        <th>₹{{ "%.2f"|format(total_amount) }}</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="text-end">
+                <a href="{{ url_for('merchant.checkout') }}" class="btn btn-success btn-lg">Proceed to Checkout</a>
+            </div>
+        {% else %}
+            <p>Your cart is empty.</p>
+            <a href="{{ url_for('merchant.dashboard') }}" class="btn btn-primary">Start Shopping</a>
+        {% endif %}
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
